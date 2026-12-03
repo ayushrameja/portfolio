@@ -105,7 +105,7 @@ Lean and drift run for every pointer since 2026-11-14, because Lenis now drives 
 
 ## Verification
 
-2026-12-03, sticky touch on Android: `pnpm check` 0 errors, `pnpm test` passing, `pnpm build` 35 pages. Synthetic `TouchEvent` flicks in the in-app browser at 375×812, A/B against the old code with the fix stashed, as above. **Not checked:** a real Android phone; that is the real test. If a flick now feels too floaty or too short, the levers are `touchInertiaExponent` and the 16.7 scale in `scroll-story.ts`.
+2026-12-03, sticky touch on Android: `pnpm check` 0 errors, `pnpm test` passing, `pnpm build` 35 pages. Synthetic `TouchEvent` flicks in the in-app browser at 375×812, A/B against the old code with the fix stashed, as above. **Real Android phone (user, 2026-12-03):** on the preview deploy, Chrome Android now scrolls smoothly; the user accepted the fix. If a flick now feels too floaty or too short, the levers are `touchInertiaExponent` and the 16.7 scale in `scroll-story.ts`.
 
 
 2026-11-13, against the dev server:
