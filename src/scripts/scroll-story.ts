@@ -82,8 +82,35 @@ export function setupScrollStory() {
   // Nested scrollers (the message box, a long outline) keep the wheel while
   // they have somewhere to go, then hand it back to the page. A finger glides
   // too: Lenis eases touch the way it eases the wheel.
-  const lenis = new Lenis({ anchors: true, allowNestedScroll: true, syncTouch: true });
+  const lenis = new Lenis({ anchors: true, allowNestedScroll: true, syncTouch: true, virtualScroll: ({ event }) => {
+    // Lenis sizes a flick's glide from how far the page moved in its last
+    // frame. Chrome on Android draws 90 or 120 frames a second where iOS
+    // Safari draws 60, so the same flick measured smaller steps and the glide
+    // died early: the page felt sticky. Hand Lenis the finger's real speed,
+    // as a distance per 60Hz frame, so every phone glides alike.
+    if (event.type === 'touchend') lenis.velocity = flickSpeed(event.timeStamp) * 16.7;
+    return true;
+  } });
   scope.add(() => lenis.destroy());
+
+  // The finger's last ~80ms, for its speed when it lifts.
+  const trail: { t: number; y: number }[] = [];
+  const track = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    if (event.type === 'touchstart') trail.length = 0;
+    trail.push({ t: event.timeStamp, y: touch.clientY });
+    while (trail.length > 2 && event.timeStamp - trail[0].t > 80) trail.shift();
+  };
+  /** Pixels per millisecond at release; zero if the finger rested before lifting. */
+  const flickSpeed = (now: number) => {
+    const last = trail[trail.length - 1], first = trail[0];
+    if (!last || now - last.t > 60 || last.t - first.t < 8) return 0;
+    return Math.abs(last.y - first.y) / (last.t - first.t);
+  };
+  // Capture, so this sees the finger before Lenis acts on it.
+  scope.listen(window, 'touchstart', track, { passive: true, capture: true });
+  scope.listen(window, 'touchmove', track, { passive: true, capture: true });
 
   // The loader holds the page still; the wheel must not queue up behind it.
   // A refresh of the home page then glides back to where it was.
