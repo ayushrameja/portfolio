@@ -22,6 +22,7 @@ Everything is in `src/scripts/scroll-story.ts`, started from `BaseLayout.astro`.
 - Same-page links (the dock, the hero menu, outlines) are scrolled by Lenis. The browser still performs the navigation, so the hash and keyboard focus move as before.
 - While the loader runs (`data-intro` on `<html>`), Lenis is stopped so wheel input does not queue up behind it.
 - **Since 2026-11-14 touch is smoothed too** (`syncTouch: true`), at the user's request. Until then touch scrolling stayed native and Lenis only smoothed the wheel.
+- **A flick's glide is sized from the finger's real speed (2026-12-03).** The script records the last ~80ms of touch positions and, on lift, hands Lenis that speed as pixels per 60Hz frame (`lenis.velocity`, through the `virtualScroll` hook). If the finger rested more than 60ms before lifting there is no glide. Lenis's `touchInertiaExponent` (1.7) and `syncTouchLerp` (0.075) defaults are kept.
 - When the loader ends, Lenis glides to the place a home refresh left off (see loading-screen.md).
 
 **Arrival.** Every `[data-reveal]` element is a piece. A piece starts to arrive when its top reaches the foot of the viewport and has arrived after a further 30% of the viewport height (180 to 320px). Progress is written to the piece as `--p`, 0 to 1, and CSS turns that into the look:
@@ -92,7 +93,20 @@ Lean and drift run for every pointer since 2026-11-14, because Lenis now drives 
 
 **Status:** not felt on a real phone yet. Lenis's touch inertia defaults are kept; if a flick feels floaty, `syncTouchLerp` and `touchInertiaExponent` are the levers. Lean and drift on touch add compositor layers on phones.
 
+### 2026-12-03 — Sticky touch scroll on Chrome Android
+
+**User report:** smooth on Mac, Windows and iPhone, but on Chrome Android scrolling felt "very hard", with a lot of friction. Wanted every phone to get the same smooth Lenis scroll with the lean.
+
+**Cause.** Lenis sizes a flick's glide from `velocity`, which is how far its own animation moved the page in the last frame, so it depends on frame timing and not on the finger. It also returns `velocity` to 0 when a catch-up step finishes. If a frame lands between the last `touchmove` and `touchend`, the glide is lost. A faster frame rate (Chrome Android runs at 90 or 120Hz; iOS Safari at 60) gives smaller steps, and the glide is that step to the power 1.7. In an A/B test with synthetic touches on the old code, the same 300px flick glided 1,000px one time and 0px another.
+
+**Fix.** Sizing the glide from the finger's measured speed, as described under Implementation. With the fix, the same flicks glided 957px and 1,293px (the difference is `setTimeout` timing in the test harness), and a slow drag glided a little, as expected.
+
+**Rejected / not chosen:** dropping `syncTouch` on Android for native scrolling. It would glide fine, but the lean and drift would trail the finger by a frame, and Android would behave differently from the other phones.
+
 ## Verification
+
+2026-12-03, sticky touch on Android: `pnpm check` 0 errors, `pnpm test` passing, `pnpm build` 35 pages. Synthetic `TouchEvent` flicks in the in-app browser at 375×812, A/B against the old code with the fix stashed, as above. **Not checked:** a real Android phone; that is the real test. If a flick now feels too floaty or too short, the levers are `touchInertiaExponent` and the 16.7 scale in `scroll-story.ts`.
+
 
 2026-11-13, against the dev server:
 
