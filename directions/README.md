@@ -7,6 +7,8 @@ Feature decisions, corrections, and change history live here. Each topic records
 - [Loading screen and hero](loading-screen.md): shared rounded panel, two-turn page-fold loader in the hero palette, rejected approaches, and the centred dark hero with edge glow, grain, and gradient logo-shape tiles.
 - [Site design system and pages](site-design.md): the user's design values, tokens and shared classes, the open patterned sections below the hero, the dock and layout, and how the work, experience, notes, contact and 404 pages were rebuilt and audited.
 - [Scroll story](scroll-story.md): Lenis smooth scrolling, pieces that arrive with the scroll, the lean (skew) that follows scroll speed, and the drifting section patterns.
+- [Notes content](notes-content.md): the honest-dated baseline for new notes, the rejected backdating proposal, and how `archivedRoute` and the redirects test constrain new posts.
+- [Blog archive](blog-archive.md): the separate public archive repo carrying the backdated old-blog commits on the sparse graph months, and how it supersedes the portfolio-only honest-dating baseline.
 
 ## Updating a record
 
