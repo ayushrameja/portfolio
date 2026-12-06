@@ -15,7 +15,7 @@ test("redirect file matches archived notes, Bakbak, and work pages", () => {
 
   const sources = new Set(rules.map((rule) => rule.source));
   const destinations = new Set(rules.map((rule) => rule.destination));
-  assert.equal(rules.length, (1 + 13 + 1 + WORK_SLUGS.length) * 2);
+  assert.equal(rules.length, (1 + 16 + 1 + WORK_SLUGS.length) * 2);
 
   for (const rule of rules) {
     assert.equal(rule.destination.endsWith("/"), true);
