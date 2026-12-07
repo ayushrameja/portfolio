@@ -8,7 +8,8 @@ import { introReturnTarget } from './intro-return';
  *  - `[data-reveal]` pieces arrive as they are scrolled to. How far each one
  *    has come is tied to the scroll position, never runs backwards, and is
  *    handed to CSS as `--p` (0 to 1); the looks live in site.css.
- *  - Those pieces lean with the scroll's speed and straighten when it stops.
+ *  - Those pieces lean with the scroll's speed and straighten when it stops
+ *    (not in Firefox-based browsers; see `gecko` below).
  *  - `[data-drift]` layers, the section patterns, move slower than the page.
  *
  *  Everything is measured up front and after resizes, so a frame only reads
@@ -78,6 +79,11 @@ function splitWords(heading: HTMLElement) {
 export function setupScrollStory() {
   const root = document.documentElement;
   if (!root.classList.contains('reveal-ready')) return;
+  // Firefox and its forks (Zen, LibreWolf…) re-render a piece's text from
+  // scratch whenever its skew changes, even on its own layer, so the lean
+  // redrew every visible card each scroll frame: ~20ms frames and dozens of
+  // hitches per long scroll in a headed Firefox. There pieces don't lean.
+  const gecko = /firefox/i.test(navigator.userAgent);
   const scope = createPageScope();
   // Nested scrollers (the message box, a long outline) keep the wheel while
   // they have somewhere to go, then hand it back to the page. A finger glides
@@ -155,7 +161,7 @@ export function setupScrollStory() {
       piece.top = pageTop(piece.el);
       piece.height = piece.el.offsetHeight;
       // Anything taller than the viewport, such as an essay, stays upright.
-      piece.leans = !piece.parent && piece.height < viewport * 1.1;
+      piece.leans = !gecko && !piece.parent && piece.height < viewport * 1.1;
       lift(piece);
       // A shape inside a card follows just behind its card.
       if (piece.parent) { piece.start = Math.min(piece.parent.start + 48, last); continue; }
