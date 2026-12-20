@@ -4,3 +4,9 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - miniflare@5.20261023.0-beta
   - wrangler@4.153.0
+overrides:
+  astro@<=7.4.4: ^7.4.5
+  astro@>=5.14.3 <=7.4.6: ^7.4.7
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
+  css-what@>=3.0.0 <8.1.0: ^8.1.0
+  ws@>=8.0.0 <8.23.0: ^8.23.0
